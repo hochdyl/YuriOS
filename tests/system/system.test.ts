@@ -353,7 +353,11 @@ function startMachine(electron: string): string {
 		env: { ...process.env, BUILDROOT: machine.root },
 	});
 	rmSync(`${machine.root}/etc`, { recursive: true });
-	const status = boot(`${YURIOS_OPTIONS} systemd.wants=kept.service`);
+	const { status, stderr } = boot(
+		`${YURIOS_OPTIONS} systemd.wants=kept.service`,
+	);
 	if (status === 0) return "kept";
-	return status === RESTARTED ? "restarted" : `stuck or ended with ${status}`;
+	if (status === RESTARTED) return "restarted";
+	console.error(stderr);
+	return `stuck or ended with ${status}`;
 }

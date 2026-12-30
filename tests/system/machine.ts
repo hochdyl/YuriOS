@@ -1,4 +1,8 @@
-import { execFileSync, spawnSync } from "node:child_process";
+import {
+	execFileSync,
+	type SpawnSyncReturns,
+	spawnSync,
+} from "node:child_process";
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach } from "node:test";
 import { createFolder, PROJECT } from "../tools/folder.ts";
@@ -36,17 +40,19 @@ export function onAMachine(): void {
 	afterEach(() => sh(`umount --recursive --lazy ${machine.root}`));
 }
 
-export function boot(options: string): number | null {
+export function boot(options: string): SpawnSyncReturns<string> {
 	const nspawn = [
 		"--boot",
 		`--directory=${machine.root}`,
 		"--register=no",
 		"--keep-unit",
 		"--private-network",
+		"--link-journal=no",
 	];
 	return spawnSync("systemd-nspawn", [...nspawn, ...options.split(" ")], {
-		stdio: "ignore",
+		stdio: ["ignore", "ignore", "pipe"],
+		encoding: "utf8",
 		timeout: 30_000,
 		killSignal: "SIGKILL",
-	}).status;
+	});
 }

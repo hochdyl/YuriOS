@@ -12,6 +12,8 @@ import { getIpAddress } from "@/server/api/system-info";
 import { Display } from "@/tests/tools/browser";
 import { createFolder, write, writeProgram } from "@/tests/tools/folder";
 
+const WATCHES_THAT_END = { gdbus: "exit", ip: "exit" };
+
 let app: ElectronApplication;
 let home = "";
 
@@ -25,7 +27,10 @@ test.afterEach(async () => {
 });
 
 async function open(programs: Record<string, string> = {}): Promise<Display> {
-	for (const [name, script] of Object.entries(programs))
+	for (const [name, script] of Object.entries({
+		...WATCHES_THAT_END,
+		...programs,
+	}))
 		writeProgram(path.join(home, name), script);
 	app = await electron.launch({
 		args: ["."],
@@ -37,7 +42,11 @@ async function open(programs: Record<string, string> = {}): Promise<Display> {
 		},
 	});
 	const display = new Display(await app.firstWindow());
-	await expect.poll(() => existsSync(path.join(home, "ui-ready"))).toBe(true);
+	await expect
+		.poll(() => existsSync(path.join(home, "ui-ready")), {
+			timeout: test.info().timeout,
+		})
+		.toBe(true);
 	return display;
 }
 

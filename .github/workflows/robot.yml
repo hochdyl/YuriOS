@@ -48,6 +48,7 @@ jobs:
 
       - name: Test the system
         run: |
+          sudo apparmor_parser --remove /etc/apparmor.d/lsblk
           docker run --rm --privileged --volume /dev:/dev --volume "$RUNNER_TEMP/mirrorlist:/etc/pacman.d/mirrorlist" \
             --volume "$PWD:/src:ro" --workdir /src archlinux \
             sh -c 'pacman -Syyuu --noconfirm cage dosfstools e2fsprogs flatpak mtools nodejs openssh systemd-ukify && node --test "tests/system/*.test.ts"'
