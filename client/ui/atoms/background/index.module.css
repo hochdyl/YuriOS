@@ -1,0 +1,16 @@
+.light {
+	position: absolute;
+	width: 3288px;
+	height: 2984px;
+	translate: -50% -50%;
+	background: radial-gradient(
+		closest-side,
+		rgb(from currentcolor r g b / 26%),
+		rgb(from currentcolor r g b / 23%) 15%,
+		rgb(from currentcolor r g b / 16%) 30%,
+		rgb(from currentcolor r g b / 8.5%) 45%,
+		rgb(from currentcolor r g b / 3.6%) 60%,
+		rgb(from currentcolor r g b / 0.8%) 80%,
+		transparent
+	);
+}

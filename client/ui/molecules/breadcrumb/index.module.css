@@ -1,0 +1,8 @@
+.breadcrumb {
+	position: absolute;
+	left: 172px;
+	top: 98px;
+	translate: 0 -50%;
+	display: flex;
+	font-size: 40px;
+}

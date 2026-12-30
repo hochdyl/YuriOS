@@ -1,0 +1,9 @@
+#!/bin/sh
+set -e
+npm ci
+npm run build
+mkdir -p "$DESTDIR/usr/lib/yurios"
+cp -R package.json dist server "$DESTDIR/usr/lib/yurios"
+
+sed -n 's/.*appId = "\([^"]*\)".*/[Flatpak Preinstall \1]\nBranch=stable/p' client/app/*/tile.tsx |
+	install -D -m 644 /dev/stdin "$DESTDIR/usr/share/flatpak/preinstall.d/yurios.preinstall"

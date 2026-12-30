@@ -1,0 +1,22 @@
+.spinner {
+	width: 1em;
+	fill: none;
+	stroke: white;
+	stroke-width: 2.6;
+	animation: turn 0.9s linear infinite;
+}
+
+.track {
+	opacity: 0.2;
+}
+
+.arc {
+	stroke-linecap: round;
+	stroke-dasharray: 30 70;
+}
+
+@keyframes turn {
+	to {
+		rotate: 1turn;
+	}
+}

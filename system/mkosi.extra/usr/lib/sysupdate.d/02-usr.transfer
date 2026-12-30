@@ -1,0 +1,16 @@
+[Transfer]
+ProtectVersion=%A
+Verify=no
+
+[Source]
+Type=url-file
+Path=https://github.com/hochdyl/yurios/releases/latest/download/
+MatchPattern=yurios_@v.usr-x86-64.@u.raw.zst
+
+[Target]
+Type=partition
+Path=auto
+MatchPattern=yurios_@v
+MatchPartitionType=usr
+PartitionFlags=0
+ReadOnly=1

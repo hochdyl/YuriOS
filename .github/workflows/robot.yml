@@ -1,0 +1,82 @@
+name: Robot
+
+on:
+  push:
+  schedule:
+    - cron: "0 5 * * 1"
+  workflow_dispatch:
+
+concurrency: ${{ github.ref }}
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    name: Test, build and publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Take the packages Arch had yesterday
+        if: github.event_name != 'push'
+        run: |
+          day=$(date --date=yesterday +%Y/%m/%d)
+          sed -i "s,/repos/.*,/repos/$day," system/mkosi.conf.d/arch.conf
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git diff --quiet || git commit --message "Arch of $day" system/mkosi.conf.d/arch.conf
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Check the types and the rules
+        run: npm run check
+
+      - name: Test the client and the server
+        run: |
+          sudo sysctl --write kernel.apparmor_restrict_unprivileged_userns=0
+          xvfb-run npm test
+
+      - name: Use the Arch of the image in the containers
+        run: sed -n "s,^Mirror=\(.*\),Server = \1/\$repo/os/\$arch,p" system/mkosi.conf.d/arch.conf > "$RUNNER_TEMP/mirrorlist"
+
+      - name: Test the system
+        run: |
+          docker run --rm --privileged --volume /dev:/dev --volume "$RUNNER_TEMP/mirrorlist:/etc/pacman.d/mirrorlist" \
+            --volume "$PWD:/src:ro" --workdir /src archlinux \
+            sh -c 'pacman -Syyuu --noconfirm cage dosfstools e2fsprogs flatpak mtools nodejs openssh systemd-ukify && node --test "tests/system/*.test.ts"'
+
+      - name: Name the version
+        shell: bash
+        run: |
+          day=$(TZ=Europe/Paris date +%Y.%m.%d)
+          last=$(git ls-remote --tags origin "$day.*" | sed 's/.*[.]//' | sort --numeric-sort | tail --lines=1)
+          echo "VERSION=$day.$((last + 1))" >> "$GITHUB_ENV"
+
+      - name: Build the image
+        run: |
+          docker run --rm --privileged --volume "$PWD:/src:ro" --volume "$RUNNER_TEMP/mirrorlist:/etc/pacman.d/mirrorlist" \
+            --volume "$RUNNER_TEMP/image:/var/tmp" --workdir /src --env VERSION archlinux \
+            sh -c 'pacman -Syyuu --noconfirm mkosi cpio dosfstools erofs-utils mtools systemd-ukify &&
+              mkosi --directory=system --image-version=$VERSION --compress-output=yes --checksum=yes --output-directory=/var/tmp build'
+
+      - name: Push the new Arch to main
+        if: github.event_name != 'push' && github.ref_name == 'main'
+        run: git push origin HEAD:main
+
+      - name: Publish the version
+        if: github.ref_name == 'main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          commit=$(git rev-parse HEAD)
+          cd "$RUNNER_TEMP/image"
+          sudo mv "yurios_$VERSION.SHA256SUMS" SHA256SUMS
+          gh release create "$VERSION" --repo "$GITHUB_REPOSITORY" --target "$commit" --latest \
+            SHA256SUMS "yurios_$VERSION.efi" "yurios_$VERSION".usr-*

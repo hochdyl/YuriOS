@@ -1,0 +1,17 @@
+:global(body) {
+	background: black;
+	cursor: none;
+}
+
+.screen {
+	position: absolute;
+	inset: 0;
+	margin: auto;
+	width: 1920px;
+	height: 1080px;
+	overflow: clip;
+	background: var(--background);
+	color: #f4f6fa;
+	font-family: "Noto Sans", sans-serif;
+	font-weight: 500;
+}

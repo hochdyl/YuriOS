@@ -1,0 +1,26 @@
+{
+	"vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+	"files": { "includes": ["**", "!**/*.svg", "!**/*.md"] },
+	"overrides": [
+		{
+			"includes": ["**", "!server/**", "!tests/system/**"],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"patterns": [
+									{
+										"group": ["./**", "../**"],
+										"message": "An import starts with @/, the root of the project."
+									}
+								]
+							}
+						}
+					}
+				}
+			}
+		}
+	]
+}

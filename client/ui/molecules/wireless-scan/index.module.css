@@ -1,0 +1,18 @@
+.scan {
+	font-size: 96px;
+}
+
+.scan,
+.search {
+	display: grid;
+	place-items: center;
+}
+
+.unavailable {
+	opacity: 0.6;
+}
+
+.scan > *,
+.search > * {
+	grid-area: 1 / 1;
+}

@@ -1,0 +1,36 @@
+.status,
+.preparing {
+	display: grid;
+	place-items: center;
+}
+
+.status > *,
+.preparing > * {
+	grid-area: 1 / 1;
+}
+
+.status {
+	position: absolute;
+	top: 66px;
+	right: 86px;
+	grid-template: 1em / 1em;
+	font-size: 64px;
+}
+
+.download {
+	width: 22px;
+	opacity: 0.8;
+}
+
+.offline {
+	width: 54px;
+	height: 54px;
+	background: var(--alert);
+	animation: blink 1.5s 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes blink {
+	to {
+		opacity: 0.2;
+	}
+}

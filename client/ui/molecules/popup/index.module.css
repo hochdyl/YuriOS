@@ -1,0 +1,42 @@
+.over {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-items: center;
+	background: rgb(3 5 9 / 70%);
+}
+
+.popup {
+	box-sizing: border-box;
+	width: 820px;
+	padding: 76px 72px 68px;
+	border-radius: 52px;
+	justify-items: center;
+	text-align: center;
+	text-wrap: balance;
+	background-color: #0d1118;
+	box-shadow:
+		inset 0 0 0 1.5px rgb(255 255 255 / 9%),
+		0 40px 120px rgb(0 0 0 / 60%);
+}
+
+.title {
+	margin: 48px 0 0;
+	font-size: 36px;
+	font-weight: 700;
+}
+
+.detail {
+	margin: 16px 0 46px;
+	font-size: 27px;
+	font-weight: 400;
+	opacity: 0.65;
+}
+
+.button {
+	width: 220px;
+	border-radius: 38px;
+	font-size: 28px;
+	font-weight: 700;
+	line-height: 76px;
+}

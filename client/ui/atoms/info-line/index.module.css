@@ -1,0 +1,9 @@
+.line {
+	display: flex;
+	justify-content: space-between;
+}
+
+.name {
+	font-weight: 400;
+	color: var(--text-secondary);
+}

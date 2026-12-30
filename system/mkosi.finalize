@@ -1,0 +1,4 @@
+#!/bin/sh
+set -e
+cp --archive --update=none "$BUILDROOT/etc" "$BUILDROOT/usr/share/factory"
+cp --archive "$BUILDROOT/etc/systemd/system" "$BUILDROOT/etc/systemd/user" "$BUILDROOT/usr/lib/systemd"

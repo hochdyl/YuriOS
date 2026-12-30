@@ -1,0 +1,16 @@
+[Transfer]
+ProtectVersion=%A
+Verify=no
+
+[Source]
+Type=url-file
+Path=https://github.com/hochdyl/yurios/releases/latest/download/
+MatchPattern=yurios_@v.efi
+
+[Target]
+Type=regular-file
+Path=/
+PathRelativeTo=boot
+MatchPattern=EFI/Linux/yurios-@v+@l-@d.efi EFI/Linux/yurios-@v+@l.efi EFI/Linux/yurios-@v.efi yurios/yurios-@v.efi
+TriesLeft=2
+InstancesMax=2

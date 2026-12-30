@@ -1,0 +1,24 @@
+[Unit]
+After=systemd-logind.service getty@%i.service
+Conflicts=getty@%i.service
+
+[Service]
+RuntimeDirectory=yurios
+ExecStart=cage -d -- sh -c 'electron /usr/lib/yurios; kill $$PPID'
+User=yurios
+Environment=IMAGE_VERSION=%A
+Environment=XKB_DEFAULT_LAYOUT=fr
+Restart=always
+RestartSec=2
+TimeoutStopSec=5
+IgnoreSIGPIPE=no
+TTYPath=/dev/%I
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+StandardInput=tty-fail
+StandardOutput=journal
+PAMName=cage
+
+[Install]
+WantedBy=graphical.target

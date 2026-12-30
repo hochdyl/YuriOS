@@ -1,0 +1,17 @@
+[Unit]
+After=boot-complete.target
+StartLimitBurst=3
+StartLimitIntervalSec=infinity
+
+[Service]
+Type=oneshot
+ExecStartPre=nm-online --quiet --timeout=2073600
+ExecStart=/usr/lib/systemd/systemd-sysupdate vacuum
+ExecStart=/usr/lib/systemd/systemd-sysupdate update
+NotifyAccess=all
+ExecStopPost=systemd-notify --status=
+Restart=on-failure
+RestartSec=2min
+
+[Install]
+WantedBy=multi-user.target

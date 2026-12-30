@@ -1,0 +1,39 @@
+.disk {
+	padding: 24px 42px;
+	align-content: space-between;
+}
+
+.bar {
+	display: flex;
+	gap: 4px;
+	height: 20px;
+}
+
+.bar div {
+	min-width: 18px;
+	border-radius: 3px;
+}
+
+.free {
+	background: rgb(255 255 255 / 16%);
+}
+
+.legend {
+	display: flex;
+	justify-content: space-between;
+	font-size: 21px;
+}
+
+.name {
+	font-weight: 400;
+	color: var(--text-secondary);
+	margin-bottom: 12px;
+}
+
+.color {
+	display: inline-block;
+	width: 14px;
+	height: 14px;
+	margin-right: 10px;
+	border-radius: 4px;
+}

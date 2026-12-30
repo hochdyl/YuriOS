@@ -1,0 +1,4 @@
+:where(.focusable) {
+	all: unset;
+	display: block;
+}

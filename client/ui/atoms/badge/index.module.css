@@ -1,0 +1,16 @@
+.badge {
+	display: grid;
+	place-items: center;
+	box-sizing: border-box;
+	min-width: 1em;
+	height: 1em;
+	padding: 0 0.21em;
+	border-radius: 0.5em;
+	background: var(--alert);
+	color: white;
+}
+
+.badge span {
+	font-size: 0.62em;
+	font-weight: 700;
+}

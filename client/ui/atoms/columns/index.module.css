@@ -1,0 +1,8 @@
+.columns {
+	display: grid;
+	grid-template-rows: 624px;
+	grid-auto-flow: column;
+	grid-auto-columns: minmax(0, 1fr);
+	gap: 100px;
+	padding: 250px 100px 0;
+}

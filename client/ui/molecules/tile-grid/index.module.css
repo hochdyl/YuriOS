@@ -1,0 +1,12 @@
+.tiles {
+	isolation: isolate;
+	position: relative;
+	align-self: center;
+	display: grid;
+	align-content: safe center;
+	place-items: center;
+}
+
+.tiles > [aria-selected="true"] {
+	z-index: 1;
+}

@@ -1,0 +1,5 @@
+#!/bin/sh
+set -e
+mv /etc/pam.d/* /usr/lib/pam.d
+rmdir /etc/pam.d
+rm -r /usr/share/factory/etc/pam.d

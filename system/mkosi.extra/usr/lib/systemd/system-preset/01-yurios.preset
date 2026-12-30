@@ -1,0 +1,10 @@
+enable NetworkManager.service
+enable sshd.service
+enable bluetooth.service
+enable cage@.service tty1
+enable yurios-check.service
+enable yurios-flatpak.service
+enable yurios-update.service
+enable fstrim.timer
+disable systemd-boot-update.service
+disable systemd-networkd*

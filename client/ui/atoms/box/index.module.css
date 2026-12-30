@@ -1,0 +1,10 @@
+:where(.box) {
+	display: grid;
+	border-radius: 30px;
+	background: rgb(255 255 255 / 6.3%);
+}
+
+.selected {
+	outline: 3px solid var(--ring);
+	outline-offset: 4px;
+}

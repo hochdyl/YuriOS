@@ -1,0 +1,16 @@
+[Unit]
+After=cage@tty1.service
+FailureAction=reboot
+JobTimeoutSec=5min
+JobTimeoutAction=reboot
+
+[Service]
+Type=oneshot
+ExecStartPre=timeout 90 sh -c 'until test -e /run/yurios/ui-ready; do sleep 1; done'
+ExecStartPre=nm-online --quiet --timeout=120
+ExecStartPre=sleep 30
+ExecStart=systemctl is-active --quiet cage@tty1.service
+ExecStart=sh -c 'test "$(systemctl show --value --property=NRestarts cage@tty1.service)" = 0'
+
+[Install]
+RequiredBy=boot-complete.target

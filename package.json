@@ -1,0 +1,32 @@
+{
+	"name": "yurios",
+	"private": true,
+	"type": "module",
+	"main": "server/index.ts",
+	"scripts": {
+		"dev": "vite --open",
+		"build": "vite build && rolldown server/bridge.ts --file dist/bridge.js --format cjs --external electron",
+		"check": "tsc && biome check",
+		"fix": "biome check --write",
+		"pretest": "playwright install --only-shell chromium && install-electron && npm run build",
+		"test": "playwright test"
+	},
+	"dependencies": {
+		"@fontsource/noto-sans": "^5.3.1",
+		"clsx": "^2.1.1",
+		"motion": "^15.0.3",
+		"react": "^19.3.1",
+		"react-dom": "^19.3.1",
+		"zustand": "^5.1.0"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "^2.6.11",
+		"@playwright/test": "^1.66.1",
+		"@types/react": "^19.3.4",
+		"@types/react-dom": "^19.3.0",
+		"@vitejs/plugin-react": "^6.3.1",
+		"electron": "^44.13.3",
+		"typescript": "^7.1.2",
+		"vite": "^8.4.4"
+	}
+}

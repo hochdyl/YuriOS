@@ -1,0 +1,42 @@
+.list {
+	position: relative;
+}
+
+.buttons {
+	height: 100%;
+	display: grid;
+	align-content: start;
+}
+
+.row {
+	display: grid;
+}
+
+.empty {
+	position: absolute;
+	inset: 0;
+	align-content: center;
+	text-align: center;
+	text-box: trim-both cap alphabetic;
+	font-size: 31px;
+	font-weight: 400;
+	opacity: 0.65;
+}
+
+.arrows {
+	position: absolute;
+	inset: -46px 0;
+	display: grid;
+	align-content: space-between;
+	justify-content: center;
+	font-size: 24px;
+}
+
+.arrows img {
+	opacity: 0;
+	transition: opacity 0.4s;
+}
+
+.arrows .visible {
+	opacity: 0.5;
+}
