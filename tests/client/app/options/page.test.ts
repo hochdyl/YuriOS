@@ -166,7 +166,8 @@ test("the bar shows the color and the size of each part of the disk", async ({
 	const colors = parts.map(({ color }) => color);
 	expect(colors).not.toContain("rgba(0, 0, 0, 0)");
 	expect(new Set(colors).size).toBe(5);
-	const [data, free] = parts.slice(3);
+	const [boot, currentVersion, , data, free] = parts;
+	expect(boot.width).toBeLessThan(currentVersion.width / 1.5);
 	expect(free.width / data.width).toBeCloseTo(401 / 88, 1);
 });
 
