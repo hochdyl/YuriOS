@@ -27,6 +27,10 @@ export function sh(commands: string): string {
 }
 
 export function onAMachine(): void {
+	const processGroup = `/sys/fs/cgroup/${process.pid}`;
+	sh(
+		`mkdir ${processGroup} && echo ${process.pid} > ${processGroup}/cgroup.procs`,
+	);
 	beforeEach(() => {
 		machine.root = createFolder();
 		sh(`
