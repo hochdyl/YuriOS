@@ -4,10 +4,11 @@ Conflicts=getty@%i.service
 
 [Service]
 RuntimeDirectory=yurios
-ExecStart=cage -d -- sh -c 'electron /usr/lib/yurios; kill $$PPID'
+ExecStart=cage -d -m last -- sh -c 'electron /usr/lib/yurios; kill $$PPID'
 User=yurios
 Environment=IMAGE_VERSION=%A
 Environment=XKB_DEFAULT_LAYOUT=fr
+Environment=WLR_BACKENDS=headless,drm,libinput
 Restart=always
 RestartSec=2
 TimeoutStopSec=5

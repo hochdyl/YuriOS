@@ -125,6 +125,22 @@ test("the keyboard is in French", () => {
 	);
 });
 
+test("YuriOS shows on a single screen when there are several", () => {
+	writeUnit(
+		"cage@.service.d/screens.conf",
+		"[Service]\nEnvironment=WLR_HEADLESS_OUTPUTS=2\n",
+	);
+	const session = `wlr-randr --json > ~/screens && ${UI_READY}`;
+	assert.equal(startMachine(`${session} && sleep infinity`), "kept");
+	const screens: { enabled: boolean }[] = JSON.parse(
+		readFileSync(`${machine.root}/home/yurios/screens`, "utf8"),
+	);
+	assert.deepEqual(
+		screens.map((screen) => screen.enabled),
+		[true, false],
+	);
+});
+
 test("only a service that fails is written on the screen while the machine starts", () => {
 	const { stdout } = boot(`${YURIOS_OPTIONS} systemd.run=/bin/false`);
 	assert.match(stdout, /FAILED.*Kernel Command Line/);
@@ -335,8 +351,10 @@ function startMachine(electron: string): string {
 	});
 	writeUnit(
 		"cage@.service.d/test.conf",
-		"[Service]\nStandardInput=null\nTTYPath=\nEnvironment=WLR_BACKENDS=headless WLR_RENDERER=pixman\nRestartSec=0\n",
+		"[Service]\nStandardInput=null\nTTYPath=\nEnvironment=WLR_RENDERER=pixman\nRestartSec=0\n",
 	);
+	const cage = readFileSync(`${UNITS}/cage@.service`, "utf8");
+	writeUnit("cage@.service", cage.replace(",drm,libinput", ""));
 	const check = readFileSync(`${UNITS}/yurios-check.service`, "utf8");
 	writeUnit(
 		"yurios-check.service",
