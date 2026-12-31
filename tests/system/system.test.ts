@@ -12,6 +12,7 @@ import { beforeEach, test } from "node:test";
 import { PROJECT, write, writeProgram } from "../tools/folder.ts";
 import {
 	boot,
+	INSTALLER_OPTIONS,
 	machine,
 	onAMachine,
 	SYSTEM,
@@ -187,6 +188,23 @@ test("the apps wait until Flathub answers", () => {
 		readFileSync(`${machine.root}/installed`, "utf8"),
 		"preinstall\nupdate\n",
 	);
+});
+
+test("the machine starts without waiting for a stuck D-Bus", () => {
+	write(`${machine.root}/etc/initrd-release`);
+	writeFakeProgram("dbus-broker-launch", "trap '' TERM && exec sleep infinity");
+	writeUnit(
+		"caller.service",
+		"[Unit]\nDefaultDependencies=no\nWants=dbus.socket\nAfter=dbus.socket\nBefore=initrd-cleanup.service\n[Service]\nType=oneshot\nExecStart=-timeout 1 busctl list\n",
+	);
+	writeUnit(
+		"initrd-switch-root.service.d/test.conf",
+		"[Service]\nExecStart=\nExecStart=systemctl poweroff --force\n",
+	);
+	const { status } = boot(
+		`${INSTALLER_OPTIONS} rd.systemd.wants=caller.service`,
+	);
+	assert.equal(status, 0);
 });
 
 test("the machine restarts when YuriOS does not start", () => {
