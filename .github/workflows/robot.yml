@@ -70,7 +70,7 @@ jobs:
       - name: Test the client and the server
         run: |
           sudo sysctl --write kernel.apparmor_restrict_unprivileged_userns=0
-          xvfb-run npm test
+          xvfb-run npm test -- --workers=4
 
       - name: Use the Arch of the image in the containers
         run: sed -n "s,^Mirror=\(.*\),Server = \1/\$repo/os/\$arch,p" system/mkosi.conf.d/arch.conf > "$RUNNER_TEMP/mirrorlist"
