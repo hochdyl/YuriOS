@@ -2,12 +2,13 @@ import { AnimatePresence, useTransform } from "motion/react";
 import { useEffect, useRef } from "react";
 import styles from "@/client/app/page.module.css";
 import type { Tile } from "@/client/app/tile";
-import { easeOutCubic, MotionDiv } from "@/client/lib/motion";
+import { easeOutCubic, MotionImg } from "@/client/lib/motion";
 import { useMachineStore } from "@/client/store/machine";
 import { useMessageStore } from "@/client/store/message";
 import { getOpeningProgress, usePageStore } from "@/client/store/page";
 import { openPopup } from "@/client/store/popup";
 import { Message, TileGrid } from "@/client/ui";
+import brand from "@/client/ui/icons/brand.svg";
 import logo from "@/client/ui/icons/logo.svg";
 
 type Props = {
@@ -28,13 +29,12 @@ export default function HomePage({ tiles, inert }: Props) {
 
 	return (
 		<div className={styles.home} inert={inert}>
-			<MotionDiv
+			<MotionImg
 				className={styles.brand}
 				style={{ opacity: brandOpacity, y: brandY }}
-			>
-				<img className={styles.logo} src={logo} alt="" />
-				<div className={styles.name}>YuriOS</div>
-			</MotionDiv>
+				src={brand}
+				alt="YuriOS"
+			/>
 			<TileGrid tiles={tiles} />
 			<AnimatePresence>
 				{message && <Message key={message.id} {...message} />}

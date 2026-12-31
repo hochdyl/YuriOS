@@ -67,7 +67,7 @@ test.describe("many tiles", () => {
 		expect(
 			(await display.place(display.tileIcon(display.selected()))).y,
 		).toBeCloseTo(y, 0);
-		expect((await display.place(display.words("YuriOS"))).y).toBeLessThan(200);
+		expect((await display.place(display.icon("YuriOS"))).y).toBeLessThan(200);
 	});
 
 	test("left and right loop in a row, up and down stop at the ends", async ({
@@ -354,7 +354,7 @@ test.describe("our tiles", () => {
 	});
 
 	test("the name of YuriOS hides while a page is open", async ({ display }) => {
-		const getNameOpacity = () => display.opacity(display.words("YuriOS"));
+		const getNameOpacity = () => display.opacity(display.icon("YuriOS"));
 		await display.openOptions();
 		await expect.poll(getNameOpacity).toBe(0);
 		await display.press("Escape");

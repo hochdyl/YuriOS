@@ -118,7 +118,7 @@ export class Display {
 		return this.words("!");
 	}
 
-	icon(name: "Hors ligne" | "Mise à jour en préparation"): Locator {
+	icon(name: "Hors ligne" | "Mise à jour en préparation" | "YuriOS"): Locator {
 		return this.page.getByRole("img", { name });
 	}
 
