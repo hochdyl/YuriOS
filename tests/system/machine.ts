@@ -50,7 +50,6 @@ export function boot(options: string): SpawnSyncReturns<string> {
 		"--link-journal=no",
 	];
 	return spawnSync("systemd-nspawn", [...nspawn, ...options.split(" ")], {
-		stdio: ["ignore", "ignore", "pipe"],
 		encoding: "utf8",
 		timeout: 30_000,
 		killSignal: "SIGKILL",

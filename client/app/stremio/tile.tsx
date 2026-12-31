@@ -7,4 +7,5 @@ export default class Stremio extends FlathubTile {
 	color = "#7a4be0";
 	order = 2;
 	appId = "com.stremio.Stremio";
+	appOptions = ["--no-window-decorations"];
 }

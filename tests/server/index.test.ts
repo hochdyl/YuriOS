@@ -174,6 +174,15 @@ test("YuriOS fills the screen, black until the page is drawn", async () => {
 	expect(windowState).toEqual({ fullscreen: true, backgroundColor: "#000000" });
 });
 
+test("YuriOS fits the screen when it starts, and when a screen is plugged in", async () => {
+	await open({ "wlr-randr": "touch $HOME/fitted" });
+	const isFitted = () => existsSync(`${home}/fitted`);
+	await expect.poll(isFitted).toBe(true);
+	rmSync(`${home}/fitted`);
+	await app.evaluate(({ screen }) => screen.emit("display-added"));
+	await expect.poll(isFitted).toBe(true);
+});
+
 test("YuriOS stays awake behind an app", async () => {
 	await open();
 	const sleeps = await app.evaluate(({ BrowserWindow }) =>

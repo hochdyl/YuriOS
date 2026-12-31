@@ -125,6 +125,12 @@ test("the keyboard is in French", () => {
 	);
 });
 
+test("only a service that fails is written on the screen while the machine starts", () => {
+	const { stdout } = boot(`${YURIOS_OPTIONS} systemd.run=/bin/false`);
+	assert.match(stdout, /FAILED.*Kernel Command Line/);
+	assert.doesNotMatch(stdout, / OK /);
+});
+
 test("Stremio knows the gamepad, with its receiver and in Bluetooth", () => {
 	const home = `${machine.root}/home/yurios`;
 	const files = `${SYSTEM}/mkosi.extra/usr/share/user-tmpfiles.d/yurios.conf`;

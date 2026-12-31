@@ -220,7 +220,7 @@ test.describe("our tiles", () => {
 	test("every tile opens something", async ({ display }) => {
 		for (const [i, command] of [
 			"flatpak run com.moonlight_stream.Moonlight",
-			"flatpak run com.stremio.Stremio",
+			"flatpak run com.stremio.Stremio --no-window-decorations",
 		].entries()) {
 			await display.press("Enter");
 			await expect.poll(() => display.commands()).toHaveLength(i + 1);

@@ -1,5 +1,5 @@
 import path from "node:path";
-import { app, BrowserWindow, ipcMain } from "electron";
+import { app, BrowserWindow, ipcMain, screen } from "electron";
 import type { Api } from "@/client/lib/api";
 import {
 	connectBluetoothDevice,
@@ -12,6 +12,7 @@ import {
 	waitWhileSystemStops,
 } from "./api/commands.ts";
 import { watchAppInstallProgress } from "./api/flathub.ts";
+import { fitScreen } from "./api/screen.ts";
 import { getSystemInfo, watchIpAddress } from "./api/system-info.ts";
 import { confirmUiReady, watchSystemUpdate } from "./api/update.ts";
 import {
@@ -27,6 +28,9 @@ process.on("uncaughtException", (error) => {
 });
 
 app.whenReady().then(() => {
+	fitScreen();
+	screen.on("display-added", fitScreen);
+
 	const window = new BrowserWindow({
 		fullscreen: true,
 		backgroundColor: "black",

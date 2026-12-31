@@ -5,6 +5,7 @@ import { updateTile, useTileStore } from "@/client/store/tile";
 
 export abstract class FlathubTile extends Tile {
 	abstract appId: string;
+	appOptions: string[] = [];
 
 	onMount(): void {
 		api.watchAppInstallProgress(this.appId, (installProgress) =>
@@ -23,7 +24,7 @@ export abstract class FlathubTile extends Tile {
 			return;
 		}
 		this.runCommand(
-			`flatpak run ${this.appId}`,
+			["flatpak run", this.appId, ...this.appOptions].join(" "),
 			`${this.title} n'a pas pu s'ouvrir`,
 		);
 	}
