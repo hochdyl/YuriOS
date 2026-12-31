@@ -3,35 +3,64 @@ name: Robot
 on:
   push:
   schedule:
-    - cron: "0 5 * * 1"
+    - cron: "30 4 * * *"
   workflow_dispatch:
-
-concurrency: ${{ github.ref }}
 
 permissions:
   contents: write
 
 jobs:
+  look:
+    name: Look for new packages
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.compare.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Compare the packages of the image with the newest ones
+        id: compare
+        if: github.event_name == 'schedule'
+        run: |
+          git fetch --depth=1 origin released
+          git checkout FETCH_HEAD
+          packages=$(sed --quiet "/^Packages=/,/^[^\t]/s/^\t//p" system/mkosi.conf | xargs)
+          list_versions() {
+            docker run --rm archlinux sh -c "
+              echo 'Server = $1/\$repo/os/\$arch' > /etc/pacman.d/mirrorlist
+              pacman -Syp --dbpath /tmp --print-format %f $packages" | grep --extended-regexp "^(${packages// /|})"
+          }
+          list_versions "$(sed --quiet "s/^Mirror=//p" system/mkosi.conf.d/arch.conf)" > before
+          list_versions https://archive.archlinux.org/repos/last > after
+          diff before after || echo "changed=yes" >> "$GITHUB_OUTPUT"
+          npm ci --omit=dev
+          npm outdated --omit=dev || echo "changed=yes" >> "$GITHUB_OUTPUT"
+
   test:
     name: Release the version
+    needs: look
+    if: github.event_name != 'schedule' || needs.look.outputs.changed
+    concurrency: ${{ github.ref }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref }}
 
-      - name: Take the packages Arch had yesterday
-        if: github.event_name != 'push'
+      - name: Take the packages
         run: |
-          day=$(date --date=yesterday +%Y/%m/%d)
-          sed -i "s,/repos/.*,/repos/$day," system/mkosi.conf.d/arch.conf
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git diff --quiet || git commit --message "Arch of $day" system/mkosi.conf.d/arch.conf
-
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 24
-          cache: npm
+          if [ "$GITHUB_EVENT_NAME" = push ] && git fetch --depth=2 origin released && git cherry-pick FETCH_HEAD; then exit; fi
+          git reset --hard
+          day=$(date --date="@$(curl --fail --silent https://archive.archlinux.org/repos/last/lastsync)" +%Y/%m/%d)
+          sed -i "s,/repos/.*,/repos/$day," system/mkosi.conf.d/arch.conf
+          electron=$(curl --fail --silent "https://archive.archlinux.org/repos/$day/extra/os/x86_64/extra.db" |
+            tar --list --gzip | sed --quiet "s,^electron-1:\([0-9]*\)-.*/$,\1,p")
+          jq --raw-output '.dependencies + .devDependencies | del(.electron) | keys[] + "@latest"' package.json |
+            xargs npm install "electron@${electron:?}"
+          git commit --all --message "chore(deps): packages of $day"
 
       - run: npm ci
 
@@ -67,17 +96,25 @@ jobs:
             sh -c 'pacman -Syyuu --noconfirm mkosi cpio dosfstools erofs-utils mtools systemd-ukify &&
               mkosi --directory=system --image-version=$VERSION --compress-output=yes --checksum=yes --output-directory=/var/tmp build'
 
-      - name: Push the new Arch to main
-        if: github.event_name != 'push' && github.ref_name == 'main'
-        run: git push origin HEAD:main
-
       - name: Publish the version
         if: github.ref_name == 'main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          commit=$(git rev-parse HEAD)
+          git push origin "HEAD:refs/tags/$VERSION"
           cd "$RUNNER_TEMP/image"
           sudo mv "yurios_$VERSION.SHA256SUMS" SHA256SUMS
-          gh release create "$VERSION" --repo "$GITHUB_REPOSITORY" --target "$commit" --latest \
+          gh release create "$VERSION" --repo "$GITHUB_REPOSITORY" --verify-tag --latest \
             SHA256SUMS "yurios_$VERSION.efi" "yurios_$VERSION".usr-*
+
+      - name: Push the packages to released
+        if: github.ref_name == 'main'
+        run: git push --force origin HEAD:refs/heads/released
+
+      - name: Keep the last three versions
+        if: github.ref_name == 'main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release list --json tagName,publishedAt --jq "sort_by(.publishedAt)[:-3][].tagName" |
+            xargs --no-run-if-empty --max-args=1 gh release delete --cleanup-tag --yes
