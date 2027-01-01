@@ -36,6 +36,15 @@ export function stopCommand(): void {
 	}, CLOSING_DURATION);
 }
 
+export async function openLink(appId: string, link: string): Promise<void> {
+	const { programSucceeded, errorOutput } = await runProgram("gapplication", [
+		"launch",
+		appId,
+		link,
+	]);
+	if (!programSucceeded) console.error(errorOutput);
+}
+
 export async function waitWhileSystemStops(): Promise<void> {
 	const { output } = await runProgram("systemctl", ["is-system-running"]);
 	if (output.trim() !== "stopping") return;

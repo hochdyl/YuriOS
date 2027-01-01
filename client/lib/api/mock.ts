@@ -14,6 +14,9 @@ export type Machine = {
 	commands: string[];
 	commandDuration: number;
 	commandSucceeds: boolean;
+	links: { appId: string; link: string }[];
+	windowVisible: boolean;
+	windowOpaque: boolean;
 	confirmUiReadyCalls: number;
 	bluetoothDevices: BluetoothDevice[] | null;
 	bluetoothConnectionDuration: number;
@@ -42,6 +45,9 @@ const DEFAULT_MACHINE: Machine = {
 	commands: [],
 	commandDuration: 1500,
 	commandSucceeds: true,
+	links: [],
+	windowVisible: true,
+	windowOpaque: true,
 	confirmUiReadyCalls: 0,
 	bluetoothDevices: [
 		{
@@ -103,6 +109,8 @@ function simulateDelay(milliseconds?: number) {
 
 let closeRunningApp: (() => void) | undefined;
 
+document.documentElement.style.background = "black";
+
 window.api = {
 	fitScreen: () => simulateDelay(machine.screenFitDuration),
 	watchSystemUpdate: (listener) =>
@@ -121,6 +129,18 @@ window.api = {
 		return machine.commandSucceeds;
 	},
 	stopCommand: () => closeRunningApp?.(),
+	openLink: (appId, link) => {
+		machine.links.push({ appId, link });
+	},
+	showWindow: () => {
+		machine.windowVisible = true;
+	},
+	hideWindow: () => {
+		machine.windowVisible = false;
+	},
+	setWindowOpaque: (opaque) => {
+		machine.windowOpaque = opaque;
+	},
 	confirmUiReady: () => {
 		machine.confirmUiReadyCalls++;
 	},

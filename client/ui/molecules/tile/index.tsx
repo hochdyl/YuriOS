@@ -18,7 +18,11 @@ import {
 import { useBackgroundLight } from "@/client/lib/page-context";
 import { getMiddle } from "@/client/lib/place";
 import { useMessageStore } from "@/client/store/message";
-import { getOpeningProgress, usePageStore } from "@/client/store/page";
+import {
+	getOpeningProgress,
+	HOME_HIDDEN_PROGRESS,
+	usePageStore,
+} from "@/client/store/page";
 import { useTileStore } from "@/client/store/tile";
 import { Badge } from "@/client/ui/atoms/badge";
 import { Pop } from "@/client/ui/atoms/pop";
@@ -160,7 +164,7 @@ function useLeaving(ofThePage: boolean): MotionValue<number> {
 	const openingProgress = usePageStore(({ pages }) =>
 		getOpeningProgress(ofThePage ? undefined : pages[0]),
 	);
-	return useTransform(openingProgress, [0, 0.22], [1, 0]);
+	return useTransform(openingProgress, [0, HOME_HIDDEN_PROGRESS], [1, 0]);
 }
 
 function useShake(messageId?: number) {

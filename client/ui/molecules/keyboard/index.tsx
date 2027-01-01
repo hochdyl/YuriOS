@@ -43,6 +43,11 @@ export function Keyboard({
 		if (selected === name) field.current?.focus();
 	});
 
+	const eraseKey: Key = {
+		name: "Effacer",
+		icon: erase,
+		onPress: () => onChange(value.slice(0, -1)),
+	};
 	const getKeys = (characters: string): Key[] =>
 		[...(upper ? characters.toUpperCase() : characters)].map((name) => ({
 			name,
@@ -50,14 +55,7 @@ export function Keyboard({
 		}));
 	const [first, second, third] = symbols ? SYMBOLS : LETTERS;
 	const rows = [
-		[
-			...getKeys("1234567890"),
-			{
-				name: "Effacer",
-				icon: erase,
-				onPress: () => onChange(value.slice(0, -1)),
-			},
-		],
+		[...getKeys("1234567890"), eraseKey],
 		getKeys(first),
 		getKeys(second),
 		[
@@ -95,6 +93,7 @@ export function Keyboard({
 		<form
 			className={styles.keyboard}
 			onKeyDown={(event) => {
+				if (event.key === "Erase") return pressKey(eraseKey);
 				const isTyping =
 					event.key.length === 1 || ["Backspace", "Dead"].includes(event.key);
 				if (!isTyping) return;
@@ -131,7 +130,7 @@ export function Keyboard({
 								className={key.className}
 								selected={isSelected}
 								onSelect={() => select(id)}
-								onPress={() => !key.disabled && key.onPress()}
+								onPress={() => pressKey(key)}
 							>
 								<Box
 									ref={isSelected ? light : undefined}
@@ -159,4 +158,9 @@ export function Keyboard({
 			))}
 		</form>
 	);
+}
+
+function pressKey({ disabled, onPress }: Key): void {
+	if (disabled) return;
+	onPress();
 }

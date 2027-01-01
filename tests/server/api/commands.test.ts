@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect } from "@playwright/test";
 import {
+	openLink,
 	runCommand,
 	stopCommand,
 	waitWhileSystemStops,
@@ -29,6 +30,26 @@ for (const [seconds, opened] of [
 		expect(computer.errors).toEqual(["false exited with code 1"]);
 	});
 }
+
+test.describe("openLink", () => {
+	test.use({ programs: { gapplication: 'echo "$*" > calls' } });
+
+	test("an open app receives a link", async ({ computer }) => {
+		await openLink("com.stremio.Stremio", "stremio:///search?search=a+b");
+		expect(readFileSync(`${computer.folder}/calls`, "utf8")).toBe(
+			"launch com.stremio.Stremio stremio:///search?search=a+b\n",
+		);
+	});
+});
+
+test.describe("when an app refuses a link", () => {
+	test.use({ programs: { gapplication: "echo Call failed >&2; exit 1" } });
+
+	test("the journal says why", async ({ computer }) => {
+		await openLink("com.stremio.Stremio", "stremio:///");
+		expect(computer.errors).toEqual(["Call failed\n"]);
+	});
+});
 
 test("an app opens in French", async () => {
 	expect(await runCommand('[ "$LANGUAGE" = fr ]')).toBe(true);

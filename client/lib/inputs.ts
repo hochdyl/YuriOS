@@ -1,6 +1,7 @@
 import { getCorner } from "@/client/lib/place";
 
-type Button = { move: [number, number] } | "accept" | "back";
+type Button =
+	{ move: [number, number] } | "accept" | "back" | "search" | "erase";
 
 const LEFT: Button = { move: [-1, 0] };
 const RIGHT: Button = { move: [1, 0] };
@@ -22,16 +23,20 @@ const GAMEPAD_BUTTONS: Record<string, Record<number, Button>> = {
 	standard: {
 		0: "accept",
 		1: "back",
+		2: "erase",
 		9: "accept",
 		12: UP,
 		13: DOWN,
 		14: LEFT,
 		15: RIGHT,
+		16: "search",
 	},
 	"": {
 		0: "accept",
 		1: "back",
+		3: "erase",
 		11: "accept",
+		12: "search",
 	},
 };
 const STOP_BUTTONS: Record<string, number[]> = {
@@ -54,12 +59,16 @@ export function setButtonsEnabled(enabled: boolean): void {
 	buttonsEnabled = enabled;
 }
 
-export function listenToInputs(onBack: () => void): void {
+type Listeners = { onBack(): void; onSearch(): void };
+
+export function listenToInputs({ onBack, onSearch }: Listeners): void {
 	const heldInputs = new Set<string>();
 	const pressButton = (button: Button) => {
+		if (button === "search") return onSearch();
 		if (!buttonsEnabled) return;
 		if (button === "back") return onBack();
 		if (button === "accept") return getFocused()?.click();
+		if (button === "erase") return pressErase();
 		moveFocus(button.move);
 	};
 	window.addEventListener("mousedown", (event) => event.preventDefault());
@@ -79,6 +88,12 @@ export function listenToInputs(onBack: () => void): void {
 				window.api.stopCommand();
 		}
 	}, READ_INTERVAL);
+}
+
+function pressErase(): void {
+	getFocused()?.dispatchEvent(
+		new KeyboardEvent("keydown", { key: "Erase", bubbles: true }),
+	);
 }
 
 function getFocused(): HTMLElement | undefined {

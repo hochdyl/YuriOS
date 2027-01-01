@@ -2,6 +2,10 @@ import { motion, transform } from "motion/react";
 
 export const { div: MotionDiv, img: MotionImg } = motion;
 
+export function easeInCubic(progress: number): number {
+	return progress ** 3;
+}
+
 export function easeOutCubic(progress: number): number {
 	return 1 - (1 - progress) ** 3;
 }

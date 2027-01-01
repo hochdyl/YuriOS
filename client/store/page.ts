@@ -6,9 +6,11 @@ import {
 	type BackgroundLight,
 	createBackgroundLight,
 } from "@/client/lib/page-context";
+import { getRunningTile } from "@/client/store/tile";
 
 const OPENING_DURATION = 0.66;
 const CLOSING_DURATION = 0.49;
+export const HOME_HIDDEN_PROGRESS = 0.22;
 
 export type Page = {
 	id: number;
@@ -34,7 +36,9 @@ export function openPage(
 ): void {
 	const { pages } = usePageStore.getState();
 	const index = pages.filter((page) => !page.isClosing).length;
-	const openingProgress = motionValue(getOpeningProgress(pages[index]).get());
+	const openingProgress = motionValue(
+		pages[index]?.openingProgress.get() ?? getClosedProgress(),
+	);
 	const page = {
 		id: nextId++,
 		tile: tile ?? pages[0].tile,
@@ -51,6 +55,10 @@ export function openPage(
 	});
 }
 
+function getClosedProgress(): number {
+	return getRunningTile() ? HOME_HIDDEN_PROGRESS : 0;
+}
+
 export async function closePage(): Promise<void> {
 	const { pages } = usePageStore.getState();
 	const frontPage = getFrontPage(pages);
@@ -62,7 +70,7 @@ export async function closePage(): Promise<void> {
 			isClosing: true,
 		}),
 	});
-	await animate(openingProgress, 0, {
+	await animate(openingProgress, getClosedProgress(), {
 		duration: CLOSING_DURATION,
 		ease: "linear",
 	});
@@ -73,6 +81,10 @@ export async function closePage(): Promise<void> {
 
 export function removeAllPages(): void {
 	usePageStore.setState({ pages: [] });
+}
+
+export function isPageOpen(): boolean {
+	return Boolean(getFrontPage(usePageStore.getState().pages));
 }
 
 export function getFrontPage(pages: Page[]): Page | undefined {

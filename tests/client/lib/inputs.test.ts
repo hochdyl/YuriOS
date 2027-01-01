@@ -3,8 +3,8 @@ import { readGamepad } from "@/client/lib/inputs";
 import { createGamepad } from "@/tests/tools/gamepad";
 import { test } from "@/tests/tools/unit";
 
-test("a gamepad moves, accepts and goes back", () => {
-	const pressedButtons = [14, 15, 12, 13, 0, 9, 1, 2].map((button) =>
+test("a gamepad moves, accepts, goes back, searches and erases", () => {
+	const pressedButtons = [14, 15, 12, 13, 0, 9, 1, 16, 2, 3].map((button) =>
 		readGamepad(createGamepad([button]), new Set()),
 	);
 	expect(pressedButtons).toEqual([
@@ -15,11 +15,13 @@ test("a gamepad moves, accepts and goes back", () => {
 		["accept"],
 		["accept"],
 		["back"],
+		["search"],
+		["erase"],
 		[],
 	]);
 });
 
-test("an unknown gamepad moves, accepts and goes back", () => {
+test("an unknown gamepad moves, accepts, goes back, searches and erases", () => {
 	const readUnknown = (down: number[], cross = [0, 0]) =>
 		readGamepad(
 			createGamepad(down, {
@@ -36,14 +38,16 @@ test("an unknown gamepad moves, accepts and goes back", () => {
 		[{ move: [0, -1] }],
 		[{ move: [0, 1] }],
 	]);
-	expect([0, 11, 1].map((button) => readUnknown([button]))).toEqual([
+	expect([0, 11, 1, 12, 3].map((button) => readUnknown([button]))).toEqual([
 		["accept"],
 		["accept"],
 		["back"],
+		["search"],
+		["erase"],
 	]);
-	expect(
-		[3, 4, 6, 7, 8, 9, 10, 12, 13, 14].flatMap((i) => readUnknown([i])),
-	).toEqual([]);
+	expect([4, 6, 7, 8, 9, 10, 13, 14].flatMap((i) => readUnknown([i]))).toEqual(
+		[],
+	);
 });
 
 test("a button held down counts once", () => {

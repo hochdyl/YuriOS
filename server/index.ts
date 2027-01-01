@@ -7,6 +7,7 @@ import {
 	stopBluetoothScan,
 } from "./api/bluetooth.ts";
 import {
+	openLink,
 	runCommand,
 	stopCommand,
 	waitWhileSystemStops,
@@ -22,6 +23,8 @@ import {
 	stopWifiScan,
 } from "./api/wifi.ts";
 
+const SEE_THROUGH_OPACITY = 0.999;
+
 process.on("uncaughtException", (error) => {
 	console.error(error);
 	app.exit();
@@ -32,7 +35,7 @@ app.whenReady().then(() => {
 
 	const window = new BrowserWindow({
 		fullscreen: true,
-		backgroundColor: "black",
+		backgroundColor: "#00000000",
 		webPreferences: {
 			preload: path.join(import.meta.dirname, "../dist/bridge.js"),
 			backgroundThrottling: false,
@@ -61,13 +64,16 @@ app.whenReady().then(() => {
 				sendToClient(appId, progress),
 			),
 		runCommand: async (command) => {
-			window.hide();
 			const commandSucceeded = await runCommand(command);
 			await waitWhileSystemStops();
-			window.show();
 			return commandSucceeded;
 		},
 		stopCommand,
+		openLink,
+		showWindow: () => window.show(),
+		hideWindow: () => window.hide(),
+		setWindowOpaque: (opaque) =>
+			window.setOpacity(opaque ? 1 : SEE_THROUGH_OPACITY),
 		confirmUiReady,
 		getSystemInfo,
 		startBluetoothScan: () =>

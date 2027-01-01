@@ -7,7 +7,7 @@ import "@fontsource/noto-sans/700.css";
 import "@/client/ui/colors.css";
 import styles from "@/client/app/app.module.css";
 import HomePage from "@/client/app/page";
-import type { Tile } from "@/client/app/tile";
+import { returnToApp, type Tile } from "@/client/app/tile";
 import { listenToInputs } from "@/client/lib/inputs";
 import {
 	FADE_TRANSITION,
@@ -25,10 +25,12 @@ import {
 	closePage,
 	getFrontPage,
 	getOpeningProgress,
+	isPageOpen,
 	type Page,
 	usePageStore,
 } from "@/client/store/page";
 import { usePopupStore } from "@/client/store/popup";
+import { getRunningTile } from "@/client/store/tile";
 import { Background, Breadcrumb, OpenedPage, Popup, Status } from "@/client/ui";
 
 type Props = { tiles: Tile[] };
@@ -42,8 +44,18 @@ export default function App({ tiles }: Props) {
 	const frontPage = getFrontPage(pages);
 	useEffect(() => {
 		for (const tile of tiles) tile.onMount();
-		listenToInputs(() => {
-			if (!usePopupStore.getState().popup) closePage();
+		listenToInputs({
+			onBack: () => {
+				if (usePopupStore.getState().popup) return;
+				if (getRunningTile()) return returnToApp();
+				closePage();
+			},
+			onSearch: () => {
+				const runningTile = getRunningTile();
+				if (!runningTile) return;
+				if (isPageOpen()) return returnToApp();
+				runningTile.onSearch();
+			},
 		});
 		listenToMachine();
 		Promise.allSettled([api.fitScreen()]).then(fadeInScreen);

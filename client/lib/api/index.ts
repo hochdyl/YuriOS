@@ -46,6 +46,10 @@ export type Api = {
 	): void;
 	runCommand(command: string): Promise<boolean>;
 	stopCommand(): void;
+	openLink(appId: string, link: string): void;
+	showWindow(): void;
+	hideWindow(): void;
+	setWindowOpaque(opaque: boolean): void;
 	confirmUiReady(): void;
 	getSystemInfo(): Promise<SystemInfo>;
 	startBluetoothScan(): void;

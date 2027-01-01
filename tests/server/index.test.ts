@@ -56,6 +56,16 @@ function isWindowVisible(): Promise<boolean> {
 	);
 }
 
+function isWindowTransparent(): Promise<boolean> {
+	return app.evaluate(async ({ BrowserWindow }) => {
+		const [window] = BrowserWindow.getAllWindows();
+		const picture = await window.capturePage();
+		return (
+			!picture.isEmpty() && picture.toBitmap().every((value) => value === 0)
+		);
+	});
+}
+
 test("the home screen shows the progress of an update", async () => {
 	const display = await open({
 		busctl: `echo '{"data": "Updating (50% complete)"}'`,
@@ -121,14 +131,20 @@ test("a tile shows that its app is being installed", async () => {
 
 test("the server receives all that the client sends", async () => {
 	const program = "echo $@ >> $HOME/calls";
-	const { page } = await open({ bluetoothctl: program, nmcli: program });
+	const { page } = await open({
+		bluetoothctl: program,
+		nmcli: program,
+		gapplication: program,
+	});
 	await page.evaluate(async () => {
 		await window.api.connectBluetoothDevice("00:00:00:00:00:01");
 		await window.api.connectWifiNetwork("Home", "secret");
+		await window.api.openLink("com.stremio.Stremio", "stremio:///");
 	});
 	const calls = readFileSync(path.join(home, "calls"), "utf8");
 	expect(calls).toContain("connect 00:00:00:00:00:01");
 	expect(calls).toContain("device wifi connect Home password secret");
+	expect(calls).toContain("launch com.stremio.Stremio stremio:///");
 });
 
 test("the client gets the new list before a Wi-Fi connection ends", async () => {
@@ -149,15 +165,33 @@ test("YuriOS is ready even when the system is slow to answer", async () => {
 	await open({ busctl: slow, flatpak: slow });
 });
 
-test("YuriOS hides while an app is open, then comes back", async () => {
+test("YuriOS shows above an app without covering it, then hides again", async () => {
 	const flatpak = `[ $1 = info ] && exit
 until [ -e $HOME/closed ]; do sleep 0.1; done`;
 	const display = await open({ flatpak });
-	expect(await isWindowVisible()).toBe(true);
 	await display.press("Enter");
+	await expect.poll(isWindowVisible).toBe(false);
+	await display.page.evaluate(() => window.api.showWindow());
+	expect(await isWindowVisible()).toBe(true);
+	await expect.poll(isWindowTransparent).toBe(true);
+	await display.page.evaluate(() => window.api.hideWindow());
 	await expect.poll(isWindowVisible).toBe(false);
 	write(`${home}/closed`);
 	await expect.poll(isWindowVisible).toBe(true);
+});
+
+test("YuriOS is see-through only when it leaves the screen to an app", async () => {
+	const getOpacity = () =>
+		app.evaluate(({ BrowserWindow }) =>
+			BrowserWindow.getAllWindows()[0].getOpacity(),
+		);
+	const display = await open({ flatpak: "[ $1 = info ] || sleep 1" });
+	await expect.poll(getOpacity).toBe(1);
+	await display.press("Enter");
+	await expect.poll(isWindowVisible).toBe(false);
+	expect(await getOpacity()).toBeLessThan(1);
+	await expect.poll(isWindowVisible).toBe(true);
+	await expect.poll(getOpacity).toBe(1);
 });
 
 test("YuriOS stays hidden while the machine turns off", async () => {
@@ -168,16 +202,12 @@ test("YuriOS stays hidden while the machine turns off", async () => {
 	expect(await isWindowVisible()).toBe(false);
 });
 
-test("YuriOS fills the screen, black until the page is drawn", async () => {
+test("YuriOS fills the screen", async () => {
 	await open();
-	const windowState = await app.evaluate(({ BrowserWindow }) => {
-		const [window] = BrowserWindow.getAllWindows();
-		return {
-			fullscreen: window.isFullScreen(),
-			backgroundColor: window.getBackgroundColor(),
-		};
-	});
-	expect(windowState).toEqual({ fullscreen: true, backgroundColor: "#000000" });
+	const isFullscreen = await app.evaluate(({ BrowserWindow }) =>
+		BrowserWindow.getAllWindows()[0].isFullScreen(),
+	);
+	expect(isFullscreen).toBe(true);
 });
 
 test("YuriOS fits the screen when it starts, and when a screen is plugged in", async () => {

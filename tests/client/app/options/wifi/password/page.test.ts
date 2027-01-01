@@ -100,6 +100,24 @@ test("the erase key erases", async ({ display }) => {
 	await expect(getField(display)).toHaveValue("");
 });
 
+test("the X button erases without leaving the key", async ({ display }) => {
+	await display.press(OK, RIGHT, OK);
+	await expect(getField(display)).toHaveValue("az");
+	await display.pressGamepad([2]);
+	await expect(getField(display)).toHaveValue("a");
+	await display.press(OK);
+	await expect(getField(display)).toHaveValue("az");
+});
+
+test("the Delete key of a real keyboard erases after the cursor", async ({
+	display,
+}) => {
+	await display.page.keyboard.type("abc");
+	await display.page.keyboard.press("Home");
+	await display.page.keyboard.press("Delete");
+	await expect(getField(display)).toHaveValue("bc");
+});
+
 test("capital letters stay on until the key is pressed again", async ({
 	display,
 }) => {
