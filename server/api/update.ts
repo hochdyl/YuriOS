@@ -10,6 +10,8 @@ const SYSUPDATE_TARGET = [
 	"org.freedesktop.sysupdate1.Target",
 ];
 const INSTALLED = "1";
+const TRANSFERS = ["usr-verity", "usr", "uki"];
+const DOWNLOAD_SHARE = 0.8;
 const UPDATE_SERVICE = [
 	"org.freedesktop.systemd1",
 	"/org/freedesktop/systemd1/unit/yurios_2dupdate_2eservice",
@@ -27,7 +29,10 @@ export function confirmUiReady(): void {
 }
 
 export async function watchSystemUpdate(
-	listener: (systemUpdate?: SystemUpdate) => void,
+	listener: (
+		systemUpdate: SystemUpdate | null,
+		preparationProgress?: number,
+	) => void,
 ): Promise<void> {
 	const [service, object] = UPDATE_SERVICE;
 	const program = spawn("gdbus", [
@@ -39,23 +44,32 @@ export async function watchSystemUpdate(
 		object,
 	]);
 	await listenToProgram(program, /PropertiesChanged/, () =>
-		getSystemUpdate().then(listener, (error) => {
-			console.error(error);
-			listener();
-		}),
+		getSystemUpdate().then(
+			(update) => listener(...update),
+			(error) => {
+				console.error(error);
+				listener(null);
+			},
+		),
 	);
 }
 
-async function getSystemUpdate(): Promise<SystemUpdate | undefined> {
+async function getSystemUpdate(): Promise<
+	[systemUpdate: SystemUpdate | null, preparationProgress?: number]
+> {
 	const status = ["org.freedesktop.systemd1.Service", "StatusText"];
-	if (await busctl("get-property", ...UPDATE_SERVICE, ...status))
-		return "preparing";
+	const statusText = await busctl<string>(
+		"get-property",
+		...UPDATE_SERVICE,
+		...status,
+	);
+	if (statusText) return ["preparing", getPreparationProgress(statusText)];
 	const state = ["org.freedesktop.systemd1.Unit", "ActiveState"];
 	if ((await busctl("get-property", ...UPDATE_SERVICE, ...state)) === "failed")
-		return "preparationFailed";
+		return ["preparationFailed"];
 	const versions = await sysupdate<string[]>("List", "t", INSTALLED);
 	const next = versions.find(isNewer);
-	if (!next) return undefined;
+	if (!next) return [null];
 	const description = await sysupdate<string>(
 		"Describe",
 		"st",
@@ -64,10 +78,20 @@ async function getSystemUpdate(): Promise<SystemUpdate | undefined> {
 	);
 	const { partial, pending, incomplete, contents }: VersionDescription =
 		JSON.parse(description);
-	if (partial || pending || incomplete) return undefined;
+	if (partial || pending || incomplete) return [null];
 	return contents.some((part) => part["tries-left"] === 0)
-		? "startFailed"
-		: "ready";
+		? ["startFailed"]
+		: ["ready"];
+}
+
+function getPreparationProgress(statusText: string): number | undefined {
+	if (statusText.startsWith("Install")) return 1;
+	const percent = Number(statusText.match(/(\d+)% complete/)?.[1]);
+	const transferProgress =
+		(percent / 100) * TRANSFERS.length - TRANSFERS.indexOf("usr");
+	return transferProgress > 0
+		? Math.min(transferProgress / DOWNLOAD_SHARE, 1)
+		: undefined;
 }
 
 export function isNewer(version: string): boolean {

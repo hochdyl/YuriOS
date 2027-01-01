@@ -1,13 +1,13 @@
 import { AnimatePresence } from "motion/react";
 import { useMachineStore, useSystemUpdate } from "@/client/store/machine";
 import { Pop } from "@/client/ui/atoms/pop";
-import { Spinner } from "@/client/ui/atoms/spinner";
+import { ProgressRing } from "@/client/ui/atoms/progress-ring";
 import download from "@/client/ui/icons/download.svg";
 import offlineIcon from "@/client/ui/icons/offline.svg";
 import styles from "@/client/ui/molecules/status/index.module.css";
 
 export function Status() {
-	const { offline } = useMachineStore();
+	const { offline, preparationProgress } = useMachineStore();
 	const systemUpdate = useSystemUpdate();
 	return (
 		<div className={styles.status}>
@@ -19,7 +19,7 @@ export function Status() {
 							src={download}
 							alt="Mise à jour en préparation"
 						/>
-						<Spinner />
+						<ProgressRing progress={preparationProgress} />
 					</Pop>
 				)}
 				{offline && (

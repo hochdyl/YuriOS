@@ -48,7 +48,7 @@ function writeStatus(text: string, state = "active"): void {
 }
 
 const getFirstSystemUpdate = () =>
-	new Promise<SystemUpdate | undefined>(watchSystemUpdate);
+	new Promise<SystemUpdate | null>(watchSystemUpdate);
 
 test("a new version is ready, or did not start", async () => {
 	writeVersions({ [NEW]: { contents: [{}, { "tries-left": 2 }] } });
@@ -60,33 +60,51 @@ test("a new version is ready, or did not start", async () => {
 test("the preparation fails only after the last try", async () => {
 	writeVersions({});
 	writeStatus("", "activating");
-	expect(await getFirstSystemUpdate()).toBeUndefined();
+	expect(await getFirstSystemUpdate()).toBeNull();
 	writeStatus("", "failed");
 	expect(await getFirstSystemUpdate()).toBe("preparationFailed");
 });
 
 test("an older version is ignored", async ({ computer }) => {
 	writeVersions({ [OLD]: { contents: [{}, { "tries-left": 0 }] } });
-	expect(await getFirstSystemUpdate()).toBeUndefined();
+	expect(await getFirstSystemUpdate()).toBeNull();
 	expect(computer.errors).toEqual([]);
 });
 
 test("an incomplete version is ignored", async () => {
 	for (const reason of ["partial", "pending", "incomplete"]) {
 		writeVersions({ [NEW]: { [reason]: true } });
-		expect(await getFirstSystemUpdate(), reason).toBeUndefined();
+		expect(await getFirstSystemUpdate(), reason).toBeNull();
 	}
 });
 
 test("there is no update outside the machine", async ({ computer }) => {
-	expect(await getFirstSystemUpdate()).toBeUndefined();
+	expect(await getFirstSystemUpdate()).toBeNull();
 	expect(computer.errors).toHaveLength(1);
+});
+
+test("the progress of a preparation follows its biggest download", async () => {
+	for (const [status, progress] of [
+		[`Updating to '${NEW}'`, undefined],
+		[`Updating to '${NEW}' (33% complete)`, undefined],
+		[`Updating to '${NEW}' (50% complete)`, 0.625],
+		[`Updating to '${NEW}' (60% complete)`, expect.closeTo(1)],
+		[`Updating to '${NEW}' (67% complete)`, 1],
+		[`Installing '${NEW}'`, 1],
+		[`Installed '${NEW}'`, 1],
+	]) {
+		writeStatus(`${status}.`);
+		const received = await new Promise((resolve) =>
+			watchSystemUpdate((...update) => resolve(update)),
+		);
+		expect(received).toEqual(["preparing", progress]);
+	}
 });
 
 test("a version is prepared, then ready", async () => {
 	spawnSync("mkfifo", [`${folder}/signals`]);
 	writeStatus(`Updating to '${NEW}'.`);
-	const received: (SystemUpdate | undefined)[] = [];
+	const received: (SystemUpdate | null)[] = [];
 	const end = watchSystemUpdate((systemUpdate) => received.push(systemUpdate));
 	const signals = await open(`${folder}/signals`, "w");
 	await expect.poll(() => received).toEqual(["preparing"]);

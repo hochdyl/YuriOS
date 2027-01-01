@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import BluetoothPage from "@/client/app/options/bluetooth/page";
 import WifiPage from "@/client/app/options/wifi/page";
 import { api, type SystemInfo, type SystemUpdate } from "@/client/lib/api";
-import { useSystemUpdate } from "@/client/store/machine";
+import { useMachineStore, useSystemUpdate } from "@/client/store/machine";
 import { openPage } from "@/client/store/page";
 import {
 	Badge,
@@ -10,7 +10,7 @@ import {
 	Icon,
 	List,
 	Pop,
-	Spinner,
+	ProgressRing,
 	SystemInfoCard,
 } from "@/client/ui";
 import back from "@/client/ui/icons/back.svg";
@@ -20,6 +20,7 @@ type Props = { onRestart(): void };
 export default function OptionsPage({ onRestart }: Props) {
 	const [systemInfo, setSystemInfo] = useState<SystemInfo>();
 	const systemUpdate = useSystemUpdate();
+	const { preparationProgress } = useMachineStore();
 	useEffect(() => {
 		api.getSystemInfo().then(setSystemInfo);
 	}, []);
@@ -42,7 +43,7 @@ export default function OptionsPage({ onRestart }: Props) {
 		{
 			id: "restart",
 			title: "Redémarrer",
-			...getStatusLabel(systemUpdate),
+			...getStatusLabel(systemUpdate, preparationProgress),
 			onPress: onRestart,
 		},
 	];
@@ -54,9 +55,15 @@ export default function OptionsPage({ onRestart }: Props) {
 	);
 }
 
-function getStatusLabel(systemUpdate?: SystemUpdate) {
+function getStatusLabel(
+	systemUpdate?: SystemUpdate | null,
+	preparationProgress?: number,
+) {
 	if (systemUpdate === "preparing")
-		return { detail: "Nouvelle version en préparation", icon: <Spinner /> };
+		return {
+			detail: "Nouvelle version en préparation",
+			icon: <ProgressRing progress={preparationProgress} />,
+		};
 	if (systemUpdate === "preparationFailed")
 		return { detail: "La mise à jour a échoué, redémarrer pour réessayer" };
 	if (systemUpdate === "ready")

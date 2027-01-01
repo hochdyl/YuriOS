@@ -233,6 +233,63 @@ test("restart shows the state of the update", async ({ display }) => {
 	await expect(display.badge()).toHaveCount(2);
 });
 
+test("the ring of an update turns, then fills up", async ({ display }) => {
+	await display.openOptions();
+	await display.updateMachine({ systemUpdate: "preparing" });
+	const arcs = display.page.locator("[class*=arc]");
+	await expect(arcs).toHaveCount(2);
+	expect(await display.hasEndlessAnimation()).toBe(true);
+	await display.updateMachine({ preparationProgress: 0.4 });
+	for (const arc of await arcs.all())
+		await expect(arc).toHaveCSS("stroke-dasharray", "40px, 100px");
+	for (const ring of await arcs.locator("..").all())
+		await expect(ring).toHaveCSS("transform", "matrix(0, -1, 1, 0, 0, 0)");
+	expect(await display.hasEndlessAnimation()).toBe(false);
+});
+
+test("the ring of an update finishes its turn before it fills up", async ({
+	display,
+}) => {
+	await display.updateMachine({ systemUpdate: "preparing" });
+	const arc = display.page.locator("[class*=arc]");
+	await expect(arc).toBeVisible();
+	await display.wait(1);
+	await display.page.evaluate(() => {
+		for (const animation of document.getAnimations()) animation.pause();
+	});
+	await display.updateMachine({ preparationProgress: 0.4 });
+	await display.wait(1);
+	await expect(arc).toHaveCSS("stroke-dasharray", "30px, 100px");
+	expect(await display.hasEndlessAnimation()).toBe(true);
+});
+
+test("the ring of an update goes from its turn to the download without a jump", async ({
+	display,
+}) => {
+	await display.updateMachine({ systemUpdate: "preparing" });
+	const arc = display.page.locator("[class*=arc]");
+	await expect(arc).toBeVisible();
+	await display.updateMachine({ preparationProgress: 0.9 });
+	const getFirstLength = () =>
+		arc.evaluate((element) => {
+			const [transition] = element.getAnimations();
+			if (!(transition?.effect instanceof KeyframeEffect)) return;
+			return transition.effect.getKeyframes()[0].strokeDasharray;
+		});
+	await expect.poll(getFirstLength, { intervals: [100] }).toBe("30px, 100px");
+});
+
+test("the ring of an update that has already started fills up at once", async ({
+	display,
+}) => {
+	await display.updateMachine({
+		systemUpdate: "preparing",
+		preparationProgress: 0.4,
+	});
+	await expect(display.page.locator("[class*=arc]")).toBeVisible();
+	expect(await display.hasEndlessAnimation()).toBe(false);
+});
+
 test("the ring of an update shows without an animation", async ({
 	display,
 }) => {

@@ -47,15 +47,13 @@ app.whenReady().then(() => {
 		console.error(message);
 	});
 
-	const sendToClient = (channel: string, value: unknown) =>
-		window.webContents.send(channel, value);
+	const sendToClient = (channel: string, ...values: unknown[]) =>
+		window.webContents.send(channel, ...values);
 
 	const api: Omit<Api, `on${string}`> = {
 		fitScreen,
 		watchSystemUpdate: () =>
-			watchSystemUpdate((systemUpdate) =>
-				sendToClient("systemUpdate", systemUpdate),
-			),
+			watchSystemUpdate((...update) => sendToClient("systemUpdate", ...update)),
 		watchIpAddress: () =>
 			watchIpAddress((ipAddress) => sendToClient("ipAddress", ipAddress)),
 		watchAppInstallProgress: (appId) =>

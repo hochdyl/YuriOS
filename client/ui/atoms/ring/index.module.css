@@ -1,0 +1,20 @@
+.ring {
+	width: 1em;
+	fill: none;
+	stroke: white;
+	stroke-width: 2.6;
+	transform: rotate(-90deg);
+}
+
+.track {
+	opacity: 0.2;
+}
+
+.arc {
+	stroke-linecap: round;
+	transition: stroke-dasharray 0.9s ease-out;
+
+	@starting-style {
+		stroke-dasharray: 30 100;
+	}
+}

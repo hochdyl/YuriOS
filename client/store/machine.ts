@@ -11,7 +11,8 @@ const OFFLINE_ICON_DELAY = 3000;
 let offlineIconTimer: ReturnType<typeof setTimeout>;
 
 type State = {
-	systemUpdate?: SystemUpdate;
+	systemUpdate?: SystemUpdate | null;
+	preparationProgress?: number;
 	ipAddress?: string | null;
 	offline?: boolean;
 	hasBluetooth: boolean;
@@ -30,8 +31,8 @@ export const useMachineStore = create<State>()(() => ({
 }));
 
 export function listenToMachine(): void {
-	api.watchSystemUpdate((systemUpdate) =>
-		useMachineStore.setState({ systemUpdate }),
+	api.watchSystemUpdate((systemUpdate, preparationProgress) =>
+		useMachineStore.setState({ systemUpdate, preparationProgress }),
 	);
 	api.watchIpAddress(setIpAddress);
 	api.onBluetoothDevicesChange(setBluetoothDevices);
@@ -80,10 +81,10 @@ export async function connectWifiNetwork(
 	return connectionResult;
 }
 
-export function useSystemUpdate(): SystemUpdate | undefined {
+export function useSystemUpdate(): SystemUpdate | null | undefined {
 	return useMachineStore(({ systemUpdate, offline }) => {
 		const preparationUnfinished =
 			systemUpdate === "preparing" || systemUpdate === "preparationFailed";
-		return offline && preparationUnfinished ? undefined : systemUpdate;
+		return offline && preparationUnfinished ? null : systemUpdate;
 	});
 }

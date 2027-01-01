@@ -1,10 +1,14 @@
+import { Ring } from "@/client/ui/atoms/ring";
 import styles from "@/client/ui/atoms/spinner/index.module.css";
 
-export function Spinner() {
+type Props = { onTurn?(): void };
+
+export function Spinner({ onTurn }: Props) {
 	return (
-		<svg className={styles.spinner} viewBox="-12 -12 24 24" aria-hidden="true">
-			<circle className={styles.track} r={8} />
-			<circle className={styles.arc} r={8} pathLength={100} />
-		</svg>
+		<Ring
+			className={styles.spinner}
+			length={30}
+			onAnimationIteration={onTurn}
+		/>
 	);
 }

@@ -6,6 +6,8 @@ export * from "@/client/ui/atoms/focusable";
 export * from "@/client/ui/atoms/icon";
 export * from "@/client/ui/atoms/info-line";
 export * from "@/client/ui/atoms/pop";
+export * from "@/client/ui/atoms/progress-ring";
+export * from "@/client/ui/atoms/ring";
 export * from "@/client/ui/atoms/rise";
 export * from "@/client/ui/atoms/spinner";
 export * from "@/client/ui/atoms/square";

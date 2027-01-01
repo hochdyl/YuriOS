@@ -321,7 +321,7 @@ test("an update is tried three times, then fails", () => {
 		"kept.service.d/test.conf",
 		"[Service]\nExecStartPre=sh -c 'until grep Failed /home/yurios/output; do sleep 0.1; done'\n",
 	);
-	const session = `${UI_READY} && ${getServerCommand("watchSystemUpdate(console.log)")} > ~/output`;
+	const session = `${UI_READY} && ${getServerCommand("watchSystemUpdate((state) => console.log(state))")} > ~/output`;
 	assert.equal(startMachine(session), "kept");
 	assert.equal(readFileSync(`${machine.root}/tries`, "utf8"), "\n\n\n");
 	const output = readFileSync(`${machine.root}/home/yurios/output`, "utf8");

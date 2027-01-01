@@ -7,7 +7,8 @@ import type {
 
 export type Machine = {
 	screenFitDuration?: number;
-	systemUpdate?: SystemUpdate;
+	systemUpdate: SystemUpdate | null;
+	preparationProgress?: number;
 	ipAddress: string | null;
 	installProgress: Record<string, number>;
 	commands: string[];
@@ -35,6 +36,7 @@ declare global {
 }
 
 const DEFAULT_MACHINE: Machine = {
+	systemUpdate: null,
 	ipAddress: "192.168.1.20",
 	installProgress: {},
 	commands: [],
@@ -103,7 +105,8 @@ let closeRunningApp: (() => void) | undefined;
 
 window.api = {
 	fitScreen: () => simulateDelay(machine.screenFitDuration),
-	watchSystemUpdate: (listener) => watch(() => listener(machine.systemUpdate)),
+	watchSystemUpdate: (listener) =>
+		watch(() => listener(machine.systemUpdate, machine.preparationProgress)),
 	watchIpAddress: (listener) => watch(() => listener(machine.ipAddress)),
 	watchAppInstallProgress: async (appId, listener) => {
 		await simulateDelay(machine.serverDelay);

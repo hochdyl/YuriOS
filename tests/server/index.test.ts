@@ -56,9 +56,15 @@ function isWindowVisible(): Promise<boolean> {
 	);
 }
 
-test("the home screen shows that an update is being prepared", async () => {
-	const display = await open({ busctl: `echo '{"data": "Preparing"}'` });
+test("the home screen shows the progress of an update", async () => {
+	const display = await open({
+		busctl: `echo '{"data": "Updating (50% complete)"}'`,
+	});
 	await expect(display.icon("Mise à jour en préparation")).toBeVisible();
+	await expect(display.page.locator("[class*=arc]")).toHaveCSS(
+		"stroke-dasharray",
+		"62.5px, 100px",
+	);
 });
 
 test("Options shows the kernel and the IP address", async () => {

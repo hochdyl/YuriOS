@@ -5,11 +5,11 @@ function askServer(name: keyof Api, ...params: unknown[]) {
 	return ipcRenderer.invoke(name, ...params);
 }
 
-function listenToServer<Value>(
+function listenToServer<Values extends unknown[]>(
 	channel: string,
-	listener: (value: Value) => void,
+	listener: (...values: Values) => void,
 ): void {
-	ipcRenderer.on(channel, (_event, value: Value) => listener(value));
+	ipcRenderer.on(channel, (_event, ...values: Values) => listener(...values));
 }
 
 const api: Api = {

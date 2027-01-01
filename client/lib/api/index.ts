@@ -33,7 +33,12 @@ export type WifiConnectionResult = "connected" | "wrongPassword" | "failed";
 
 export type Api = {
 	fitScreen(): Promise<void>;
-	watchSystemUpdate(listener: (systemUpdate?: SystemUpdate) => void): void;
+	watchSystemUpdate(
+		listener: (
+			systemUpdate: SystemUpdate | null,
+			preparationProgress?: number,
+		) => void,
+	): void;
 	watchIpAddress(listener: (ipAddress: string | null) => void): void;
 	watchAppInstallProgress(
 		appId: string,
