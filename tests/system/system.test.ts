@@ -104,6 +104,20 @@ test("the login rules come from the current version", () => {
 	assert.equal(sshd, "of this version");
 });
 
+test("Bluetooth leaves the gamepad at the speed it asks for", () => {
+	writeUnit(
+		"bluetooth.service",
+		"[Service]\nExecStart=/usr/lib/bluetooth/bluetoothd\n[Install]\nWantedBy=basic.target\n",
+	);
+	writeProgram(
+		`${machine.root}/usr/lib/bluetooth/bluetoothd`,
+		'echo "$@" > /bluetooth',
+	);
+	assert.equal(startMachine(`${UI_READY} && sleep infinity`), "kept");
+	const options = readFileSync(`${machine.root}/bluetooth`, "utf8");
+	assert.equal(options, "--noplugin=gap\n");
+});
+
 test("a new version is kept when YuriOS works", () => {
 	const session = `test "$IMAGE_VERSION" = 2026.12.23.1 && ${getServerCommand("confirmUiReady()")}`;
 	assert.equal(startMachine(`${session} && sleep infinity`), "kept");

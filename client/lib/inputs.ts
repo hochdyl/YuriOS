@@ -46,7 +46,7 @@ const GAMEPAD_AXES: Record<number, [Button, Button]> = {
 };
 const PRESS_THRESHOLD = 0.6;
 const RELEASE_THRESHOLD = 0.3;
-const READ_INTERVAL = 16;
+const READ_INTERVAL = 4;
 
 let buttonsEnabled = false;
 

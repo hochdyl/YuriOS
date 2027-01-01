@@ -26,6 +26,19 @@ test("a key held down counts once", async ({ display }) => {
 	await expect(display.selected()).toHaveAccessibleName("Movies");
 });
 
+test("no press is lost when the gamepad is pressed very fast", async ({
+	display,
+}) => {
+	await display.stopTime();
+	for (const title of ["Movies", "Music", "Games", "Movies"]) {
+		await display.pressGamepad([15]);
+		await display.wait(0.005);
+		await display.pressGamepad([]);
+		await display.wait(0.005);
+		await expect(display.selected()).toHaveAccessibleName(title);
+	}
+});
+
 test("the buttons do nothing while an app is open", async ({ display }) => {
 	await display.updateMachine({ commandDuration: 1500 });
 	await display.press("Enter", "ArrowRight", "Enter");
