@@ -4,6 +4,7 @@ import { Display, test } from "@/tests/tools/browser";
 async function openYuriOS(page: Page): Promise<Display> {
 	await page.goto("/");
 	const display = new Display(page);
+	await expect(display.icon("YuriOS")).toBeVisible();
 	await expect.poll(() => display.confirmUiReadyCalls()).toBe(1);
 	return display;
 }
