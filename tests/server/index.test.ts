@@ -183,6 +183,11 @@ test("YuriOS fits the screen when it starts, and when a screen is plugged in", a
 	await expect.poll(isFitted).toBe(true);
 });
 
+test("the home screen waits until the screen is ready", async () => {
+	await open({ "wlr-randr": "sleep 3; touch $HOME/fitted" });
+	expect(existsSync(`${home}/fitted`)).toBe(true);
+});
+
 test("YuriOS stays awake behind an app", async () => {
 	await open();
 	const sleeps = await app.evaluate(({ BrowserWindow }) =>

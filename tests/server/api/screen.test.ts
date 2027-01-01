@@ -29,3 +29,24 @@ test("a screen takes its fastest speed, and shows everything as big as in Full H
 		"--output=HDMI-A-1 --mode=2560x1440@60Hz --scale=1.3333333333333333\n",
 	);
 });
+
+test("a screen is ready 3 seconds after it changes its speed", async () => {
+	const start = performance.now();
+	await fitScreen();
+	expect(performance.now() - start).toBeGreaterThan(2990);
+});
+
+test.describe("on a screen that starts at its fastest speed", () => {
+	const modes = [{ width: 3840, height: 2160, refresh: 60, current: true }];
+	test.use({
+		programs: {
+			"wlr-randr": `echo '${JSON.stringify([{ ...SCREEN, modes }])}'`,
+		},
+	});
+
+	test("YuriOS shows at once", async () => {
+		const start = performance.now();
+		await fitScreen();
+		expect(performance.now() - start).toBeLessThan(1000);
+	});
+});

@@ -1,5 +1,6 @@
 import { AnimatePresence, MotionConfig, mix, useTransform } from "motion/react";
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { api } from "@/client/lib/api";
 import "@fontsource/noto-sans/400.css";
 import "@fontsource/noto-sans/500.css";
 import "@fontsource/noto-sans/700.css";
@@ -45,7 +46,7 @@ export default function App({ tiles }: Props) {
 			if (!usePopupStore.getState().popup) closePage();
 		});
 		listenToMachine();
-		fadeInScreen();
+		Promise.allSettled([api.fitScreen()]).then(fadeInScreen);
 	}, [tiles]);
 	const isInert = (page?: Page) => Boolean(popup) || page !== frontPage;
 	const getContext = (page?: Page) => ({

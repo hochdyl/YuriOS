@@ -7,10 +7,12 @@ test("YuriOS fades in from black when it starts", async ({ display }) => {
 	await expect(display.tiles()).toHaveCount(3);
 	const tile = display.tiles().first();
 	expect(await display.opacity(tile)).toBe(0);
-	await display.wait(0.2);
-	const opacity = await display.opacity(tile);
-	expect(opacity).toBeGreaterThan(0);
-	expect(opacity).toBeLessThan(1);
+	const waitForNextPicture = async () => {
+		await display.wait(0.05);
+		return display.opacity(tile);
+	};
+	await expect.poll(waitForNextPicture).toBeGreaterThan(0);
+	expect(await display.opacity(tile)).toBeLessThan(1);
 });
 
 test("a tile opens its app, then YuriOS comes back", async ({ display }) => {

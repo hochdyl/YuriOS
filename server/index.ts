@@ -28,7 +28,6 @@ process.on("uncaughtException", (error) => {
 });
 
 app.whenReady().then(() => {
-	fitScreen();
 	screen.on("display-added", fitScreen);
 
 	const window = new BrowserWindow({
@@ -52,6 +51,7 @@ app.whenReady().then(() => {
 		window.webContents.send(channel, value);
 
 	const api: Omit<Api, `on${string}`> = {
+		fitScreen,
 		watchSystemUpdate: () =>
 			watchSystemUpdate((systemUpdate) =>
 				sendToClient("systemUpdate", systemUpdate),

@@ -6,6 +6,7 @@ import type {
 } from "@/client/lib/api";
 
 export type Machine = {
+	screenFitDuration?: number;
 	systemUpdate?: SystemUpdate;
 	ipAddress: string | null;
 	installProgress: Record<string, number>;
@@ -95,12 +96,13 @@ window.updateMachine = (change) => {
 };
 
 function simulateDelay(milliseconds?: number) {
-	return new Promise((resolve) => setTimeout(resolve, milliseconds));
+	return new Promise<void>((resolve) => setTimeout(resolve, milliseconds));
 }
 
 let closeRunningApp: (() => void) | undefined;
 
 window.api = {
+	fitScreen: () => simulateDelay(machine.screenFitDuration),
 	watchSystemUpdate: (listener) => watch(() => listener(machine.systemUpdate)),
 	watchIpAddress: (listener) => watch(() => listener(machine.ipAddress)),
 	watchAppInstallProgress: async (appId, listener) => {

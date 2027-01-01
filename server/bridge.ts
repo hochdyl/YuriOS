@@ -13,6 +13,7 @@ function listenToServer<Value>(
 }
 
 const api: Api = {
+	fitScreen: () => askServer("fitScreen"),
 	watchSystemUpdate: (listener) => {
 		listenToServer("systemUpdate", listener);
 		askServer("watchSystemUpdate");
