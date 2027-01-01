@@ -8,6 +8,10 @@ export default class Power extends Tile {
 	order = 4;
 
 	onPress() {
-		this.runCommand("systemctl poweroff", "La box n'a pas pu s'éteindre");
+		this.runCommand(
+			"systemctl poweroff",
+			"La box n'a pas pu s'éteindre",
+			"leave",
+		);
 	}
 }

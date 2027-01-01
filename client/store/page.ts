@@ -6,6 +6,7 @@ import {
 	type BackgroundLight,
 	createBackgroundLight,
 } from "@/client/lib/page-context";
+import { playSound } from "@/client/lib/sounds";
 import { getRunningTile } from "@/client/store/tile";
 
 const OPENING_DURATION = 0.66;
@@ -34,6 +35,7 @@ export function openPage(
 	title: string,
 	tile?: Tile,
 ): void {
+	playSound("open");
 	const { pages } = usePageStore.getState();
 	const index = pages.filter((page) => !page.isClosing).length;
 	const openingProgress = motionValue(
@@ -63,6 +65,7 @@ export async function closePage(): Promise<void> {
 	const { pages } = usePageStore.getState();
 	const frontPage = getFrontPage(pages);
 	if (!frontPage) return;
+	playSound("back");
 	const { id, openingProgress } = frontPage;
 	usePageStore.setState({
 		pages: pages.with(pages.indexOf(frontPage), {

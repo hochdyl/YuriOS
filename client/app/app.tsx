@@ -20,6 +20,7 @@ import {
 	PageContext,
 } from "@/client/lib/page-context";
 import { fadeInScreen, screenOpacity } from "@/client/lib/screen";
+import { loadSounds, playSound } from "@/client/lib/sounds";
 import { listenToMachine } from "@/client/store/machine";
 import {
 	closePage,
@@ -58,7 +59,10 @@ export default function App({ tiles }: Props) {
 			},
 		});
 		listenToMachine();
-		Promise.allSettled([api.fitScreen()]).then(fadeInScreen);
+		Promise.allSettled([loadSounds(), api.fitScreen()]).then(() => {
+			playSound("welcome");
+			fadeInScreen();
+		});
 	}, [tiles]);
 	const isInert = (page?: Page) => Boolean(popup) || page !== frontPage;
 	const getContext = (page?: Page) => ({

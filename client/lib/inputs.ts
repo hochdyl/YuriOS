@@ -1,4 +1,5 @@
 import { getCorner } from "@/client/lib/place";
+import { playSound } from "@/client/lib/sounds";
 
 type Button =
 	{ move: [number, number] } | "accept" | "back" | "search" | "erase";
@@ -69,7 +70,9 @@ export function listenToInputs({ onBack, onSearch }: Listeners): void {
 		if (button === "back") return onBack();
 		if (button === "accept") return getFocused()?.click();
 		if (button === "erase") return pressErase();
+		const focused = getFocused();
 		moveFocus(button.move);
+		if (getFocused() !== focused) playSound("move");
 	};
 	window.addEventListener("mousedown", (event) => event.preventDefault());
 	window.addEventListener("keydown", (event) => {

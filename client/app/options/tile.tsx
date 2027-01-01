@@ -19,7 +19,11 @@ export default class Options extends Tile {
 		this.openPage(
 			<OptionsPage
 				onRestart={() =>
-					this.runCommand("systemctl reboot", "La box n'a pas pu redémarrer")
+					this.runCommand(
+						"systemctl reboot",
+						"La box n'a pas pu redémarrer",
+						"leave",
+					)
 				}
 			/>,
 		);

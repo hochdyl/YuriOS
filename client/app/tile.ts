@@ -5,6 +5,7 @@ import {
 	fadeOutScreen,
 	RETURN_TRANSITION,
 } from "@/client/lib/screen";
+import { playSound, type SoundName } from "@/client/lib/sounds";
 import { showMessage } from "@/client/store/message";
 import { closePage, openPage, removeAllPages } from "@/client/store/page";
 import { setRunningTile, updateTile } from "@/client/store/tile";
@@ -35,8 +36,9 @@ export abstract class Tile {
 	protected async runCommand(
 		command: string,
 		errorMessage: string,
+		sound: SoundName = "open",
 	): Promise<void> {
-		await fadeOutScreen();
+		await Promise.all([playSound(sound), fadeOutScreen()]);
 		removeAllPages();
 		setRunningTile(this);
 		api.hideWindow();

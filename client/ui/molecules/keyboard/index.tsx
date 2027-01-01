@@ -1,6 +1,7 @@
 import { clsx } from "clsx";
 import { useLayoutEffect, useRef, useState } from "react";
 import { useBackgroundLight } from "@/client/lib/page-context";
+import { playSound } from "@/client/lib/sounds";
 import { Box } from "@/client/ui/atoms/box";
 import { Focusable } from "@/client/ui/atoms/focusable";
 import { Rise } from "@/client/ui/atoms/rise";
@@ -162,5 +163,6 @@ export function Keyboard({
 
 function pressKey({ disabled, onPress }: Key): void {
 	if (disabled) return;
+	playSound("press");
 	onPress();
 }

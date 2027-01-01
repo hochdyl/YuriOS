@@ -16,7 +16,7 @@ test("the message goes away when Options opens again", async ({ display }) => {
 	await display.openOptions();
 	await display.stopTime();
 	await display.press("ArrowDown", "ArrowDown", "Enter");
-	await display.wait(2);
+	await display.wait(3);
 	await expect(display.message()).toBeVisible();
 	await display.press("Enter");
 	await display.wait(1);
