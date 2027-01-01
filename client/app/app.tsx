@@ -1,5 +1,5 @@
 import { AnimatePresence, MotionConfig, mix, useTransform } from "motion/react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import "@fontsource/noto-sans/400.css";
 import "@fontsource/noto-sans/500.css";
 import "@fontsource/noto-sans/700.css";
@@ -37,7 +37,7 @@ export default function App({ tiles }: Props) {
 	const { popup } = usePopupStore();
 	const [homeLight] = useState(createBackgroundLight);
 	const light = useLight(homeLight, pages);
-	const zoom = useZoom();
+	const zoom = useSyncExternalStore(listenToResize, getZoom);
 	const frontPage = getFrontPage(pages);
 	useEffect(() => {
 		for (const tile of tiles) tile.onMount();
@@ -111,12 +111,7 @@ function getZoom() {
 	return Math.min(innerWidth / 1920, innerHeight / 1080);
 }
 
-function useZoom() {
-	const [zoom, setZoom] = useState(getZoom);
-	useEffect(() => {
-		const resize = () => setZoom(getZoom());
-		window.addEventListener("resize", resize);
-		return () => window.removeEventListener("resize", resize);
-	}, []);
-	return zoom;
+function listenToResize(onResize: () => void): () => void {
+	window.addEventListener("resize", onResize);
+	return () => window.removeEventListener("resize", onResize);
 }

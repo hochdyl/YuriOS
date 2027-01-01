@@ -1,5 +1,5 @@
 import { expect } from "@playwright/test";
-import { type Display, test } from "@/tests/tools/browser";
+import { Display, test } from "@/tests/tools/browser";
 
 test("YuriOS fades in from black when it starts", async ({ display }) => {
 	await display.stopTime();
@@ -407,4 +407,26 @@ test.describe("the light of the background", () => {
 			}
 		}
 	});
+});
+
+test("YuriOS fits a screen that changes size while it starts", async ({
+	page,
+}) => {
+	await page.addInitScript(() => {
+		const { innerWidth, innerHeight } = window;
+		Object.assign(window, {
+			innerWidth: 2 * innerWidth,
+			innerHeight: 2 * innerHeight,
+		});
+		window.addEventListener = new Proxy(window.addEventListener, {
+			apply(listen, target, params) {
+				if (params[0] === "resize")
+					Object.assign(window, { innerWidth, innerHeight });
+				Reflect.apply(listen, target, params);
+			},
+		});
+	});
+	await page.goto("/");
+	const logo = new Display(page).icon("YuriOS");
+	await expect(logo).toBeInViewport({ ratio: 1 });
 });
